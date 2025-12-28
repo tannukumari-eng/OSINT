@@ -1,0 +1,689 @@
+#!/bin/bash
+
+# Enhanced Git Workflow Automation Script
+# Team Member: Tannu Kumari
+# Hackathon Team Project
+
+echo "=================================="
+echo "  Git Workflow - Tannu Kumari"
+echo "=================================="
+echo ""
+
+# Function to display menu
+show_menu() {
+    echo "Choose an option:"
+    echo ""
+    echo "🔷 BASIC OPERATIONS"
+    echo "1.  Initial Setup (Clone Repository)"
+    echo "2.  Start New Feature (Create Branch)"
+    echo "3.  Check Status"
+    echo "4.  Add & Commit Changes"
+    echo "5.  Push to GitHub"
+    echo "6.  Complete Workflow (Add + Commit + Push)"
+    echo ""
+    echo "🔷 ADVANCED OPERATIONS"
+    echo "7.  Update from Main Branch"
+    echo "8.  View Git History"
+    echo "9.  Undo Last Commit (Before Push)"
+    echo "10. Delete Branch (Local & Remote)"
+    echo "11. Switch Between Branches"
+    echo "12. Compare Changes (Diff)"
+    echo ""
+    echo "🔷 TEAM COLLABORATION"
+    echo "13. Fetch All Team Updates"
+    echo "14. View All Branches"
+    echo "15. Merge Branch to Main"
+    echo "16. Resolve Merge Conflicts Helper"
+    echo ""
+    echo "🔷 UTILITIES"
+    echo "17. Backup Current Work (Stash)"
+    echo "18. Restore Backup (Stash Pop)"
+    echo "19. Clean Untracked Files"
+    echo "20. Show Commit Details"
+    echo "21. Create Quick Backup"
+    echo "22. Search in Commit History"
+    echo "23. Generate Project Report"
+    echo ""
+    echo "24. Exit"
+    echo ""
+    read -p "Enter your choice (1-24): " choice
+}
+
+# Function 1: Clone Repository
+clone_repo() {
+    echo ""
+    echo "📥 Cloning Repository..."
+    read -p "Enter repository URL (or press Enter for default): " repo_url
+    
+    if [ -z "$repo_url" ]; then
+        repo_url="https://github.com/animesh/team-web-project.git"
+    fi
+    
+    git clone "$repo_url"
+    echo "✅ Repository cloned successfully!"
+    echo "📂 Navigate to the project folder to continue."
+    read -p "Press Enter to continue..."
+}
+
+# Function 2: Create New Feature Branch
+create_branch() {
+    echo ""
+    echo "🌿 Creating New Feature Branch..."
+    
+    git checkout main
+    git pull origin main
+    
+    read -p "Enter feature description (e.g., 'homepage', 'navbar'): " feature_name
+    
+    if [ -z "$feature_name" ]; then
+        echo "❌ Feature name cannot be empty!"
+        read -p "Press Enter to continue..."
+        return
+    fi
+    
+    branch_name="feature-tannu-$feature_name"
+    git checkout -b "$branch_name"
+    
+    echo "✅ Created and switched to branch: $branch_name"
+    git branch
+    read -p "Press Enter to continue..."
+}
+
+# Function 3: Check Status
+check_status() {
+    echo ""
+    echo "📊 Current Git Status:"
+    echo "=================================="
+    
+    echo "Current Branch:"
+    git branch | grep '*'
+    echo ""
+    
+    echo "Modified Files:"
+    git status
+    
+    read -p "Press Enter to continue..."
+}
+
+# Function 4: Add and Commit
+add_commit() {
+    echo ""
+    echo "💾 Adding and Committing Changes..."
+    
+    echo "Files to be added:"
+    git status --short
+    echo ""
+    
+    read -p "Add all files? (y/n): " add_all
+    
+    if [ "$add_all" = "y" ] || [ "$add_all" = "Y" ]; then
+        git add .
+        echo "✅ All files added to staging"
+    else
+        read -p "Enter file name to add: " filename
+        git add "$filename"
+        echo "✅ $filename added to staging"
+    fi
+    
+    echo ""
+    read -p "Enter commit message: " commit_msg
+    
+    if [ -z "$commit_msg" ]; then
+        commit_msg="Update by Tannu Kumari"
+    fi
+    
+    git commit -m "$commit_msg"
+    echo "✅ Changes committed successfully!"
+    read -p "Press Enter to continue..."
+}
+
+# Function 5: Push to GitHub
+push_changes() {
+    echo ""
+    echo "🚀 Pushing Changes to GitHub..."
+    
+    current_branch=$(git branch --show-current)
+    
+    echo "Current branch: $current_branch"
+    echo ""
+    
+    if git ls-remote --heads origin "$current_branch" | grep -q "$current_branch"; then
+        git push origin "$current_branch"
+    else
+        echo "⚠️  First time pushing this branch..."
+        git push --set-upstream origin "$current_branch"
+    fi
+    
+    echo ""
+    echo "✅ Changes pushed successfully!"
+    echo "🌐 Go to GitHub to create Pull Request"
+    echo "   URL: https://github.com/animesh/team-web-project/pulls"
+    read -p "Press Enter to continue..."
+}
+
+# Function 6: Complete Workflow
+complete_workflow() {
+    echo ""
+    echo "⚡ Running Complete Workflow..."
+    echo "=================================="
+    
+    echo "1️⃣ Checking status..."
+    git status --short
+    echo ""
+    
+    read -p "2️⃣ Add all changes? (y/n): " add_confirm
+    if [ "$add_confirm" = "y" ] || [ "$add_confirm" = "Y" ]; then
+        git add .
+        echo "✅ All changes added"
+    else
+        echo "❌ Workflow cancelled"
+        read -p "Press Enter to continue..."
+        return
+    fi
+    
+    read -p "3️⃣ Enter commit message: " commit_msg
+    if [ -z "$commit_msg" ]; then
+        commit_msg="Update by Tannu Kumari - $(date +%Y-%m-%d)"
+    fi
+    
+    git commit -m "$commit_msg"
+    echo "✅ Changes committed"
+    
+    current_branch=$(git branch --show-current)
+    echo "4️⃣ Pushing to branch: $current_branch"
+    
+    if git ls-remote --heads origin "$current_branch" | grep -q "$current_branch"; then
+        git push origin "$current_branch"
+    else
+        git push --set-upstream origin "$current_branch"
+    fi
+    
+    echo ""
+    echo "🎉 Complete! All changes pushed to GitHub!"
+    echo "🌐 Create PR at: https://github.com/animesh/team-web-project/pulls"
+    read -p "Press Enter to continue..."
+}
+
+# Function 7: Update from Main
+update_main() {
+    echo ""
+    echo "🔄 Updating from Main Branch..."
+    
+    current_branch=$(git branch --show-current)
+    
+    git checkout main
+    git pull origin main
+    
+    echo ""
+    read -p "Switch back to your feature branch? (y/n): " switch_back
+    
+    if [ "$switch_back" = "y" ] || [ "$switch_back" = "Y" ]; then
+        git checkout "$current_branch"
+        echo "✅ Switched back to: $current_branch"
+    fi
+    
+    read -p "Press Enter to continue..."
+}
+
+# Function 8: View History
+view_history() {
+    echo ""
+    echo "📜 Git Commit History:"
+    echo "=================================="
+    git log --oneline --graph --all -10
+    echo ""
+    read -p "Press Enter to continue..."
+}
+
+# NEW Function 9: Undo Last Commit
+undo_commit() {
+    echo ""
+    echo "⏪ Undo Last Commit (Before Push)"
+    echo "=================================="
+    
+    echo "Last commit:"
+    git log --oneline -1
+    echo ""
+    
+    read -p "Are you sure you want to undo this commit? (y/n): " confirm
+    
+    if [ "$confirm" = "y" ] || [ "$confirm" = "Y" ]; then
+        git reset --soft HEAD~1
+        echo "✅ Last commit undone! Changes are still in your files."
+        echo "📝 You can now modify and commit again."
+    else
+        echo "❌ Operation cancelled"
+    fi
+    
+    read -p "Press Enter to continue..."
+}
+
+# NEW Function 10: Delete Branch
+delete_branch() {
+    echo ""
+    echo "🗑️  Delete Branch"
+    echo "=================================="
+    
+    echo "Available branches:"
+    git branch
+    echo ""
+    
+    read -p "Enter branch name to delete (without feature-tannu- prefix): " branch_suffix
+    
+    if [ -z "$branch_suffix" ]; then
+        echo "❌ Branch name cannot be empty!"
+        read -p "Press Enter to continue..."
+        return
+    fi
+    
+    branch_name="feature-tannu-$branch_suffix"
+    
+    echo ""
+    echo "⚠️  Warning: This will delete branch '$branch_name'"
+    read -p "Continue? (y/n): " confirm
+    
+    if [ "$confirm" = "y" ] || [ "$confirm" = "Y" ]; then
+        # Switch to main first
+        git checkout main
+        
+        # Delete local branch
+        git branch -d "$branch_name" 2>/dev/null || git branch -D "$branch_name"
+        
+        # Try to delete remote branch
+        read -p "Delete from GitHub too? (y/n): " delete_remote
+        if [ "$delete_remote" = "y" ] || [ "$delete_remote" = "Y" ]; then
+            git push origin --delete "$branch_name" 2>/dev/null
+            echo "✅ Branch deleted from local and GitHub"
+        else
+            echo "✅ Branch deleted locally only"
+        fi
+    else
+        echo "❌ Operation cancelled"
+    fi
+    
+    read -p "Press Enter to continue..."
+}
+
+# NEW Function 11: Switch Between Branches
+switch_branch() {
+    echo ""
+    echo "🔀 Switch Between Branches"
+    echo "=================================="
+    
+    echo "Available branches:"
+    git branch -a
+    echo ""
+    
+    current=$(git branch --show-current)
+    echo "Current branch: $current"
+    echo ""
+    
+    read -p "Enter branch name to switch to: " branch_name
+    
+    if [ -z "$branch_name" ]; then
+        echo "❌ Branch name cannot be empty!"
+        read -p "Press Enter to continue..."
+        return
+    fi
+    
+    git checkout "$branch_name"
+    
+    if [ $? -eq 0 ]; then
+        echo "✅ Switched to: $branch_name"
+    else
+        echo "❌ Failed to switch branch"
+    fi
+    
+    read -p "Press Enter to continue..."
+}
+
+# NEW Function 12: Compare Changes (Diff)
+compare_changes() {
+    echo ""
+    echo "🔍 Compare Changes (Diff)"
+    echo "=================================="
+    
+    echo "What would you like to compare?"
+    echo "1. Uncommitted changes"
+    echo "2. Last commit changes"
+    echo "3. Compare two branches"
+    echo ""
+    
+    read -p "Enter choice (1-3): " diff_choice
+    
+    case $diff_choice in
+        1)
+            echo ""
+            echo "Uncommitted changes:"
+            git diff
+            ;;
+        2)
+            echo ""
+            echo "Last commit changes:"
+            git show HEAD
+            ;;
+        3)
+            echo ""
+            read -p "Enter first branch name: " branch1
+            read -p "Enter second branch name: " branch2
+            git diff "$branch1".."$branch2"
+            ;;
+        *)
+            echo "❌ Invalid choice"
+            ;;
+    esac
+    
+    echo ""
+    read -p "Press Enter to continue..."
+}
+
+# NEW Function 13: Fetch All Team Updates
+fetch_updates() {
+    echo ""
+    echo "📡 Fetching All Team Updates..."
+    echo "=================================="
+    
+    git fetch --all
+    
+    echo ""
+    echo "📊 Remote branches:"
+    git branch -r
+    
+    echo ""
+    echo "✅ All updates fetched!"
+    echo "💡 Use Option 7 to merge updates into your branch"
+    
+    read -p "Press Enter to continue..."
+}
+
+# NEW Function 14: View All Branches
+view_branches() {
+    echo ""
+    echo "🌿 All Branches"
+    echo "=================================="
+    
+    echo "📍 Local Branches:"
+    git branch
+    
+    echo ""
+    echo "🌐 Remote Branches:"
+    git branch -r
+    
+    echo ""
+    echo "📊 Branch Details:"
+    git branch -vv
+    
+    read -p "Press Enter to continue..."
+}
+
+# NEW Function 15: Merge Branch
+merge_branch() {
+    echo ""
+    echo "🔗 Merge Branch to Main"
+    echo "=================================="
+    
+    current_branch=$(git branch --show-current)
+    
+    if [ "$current_branch" = "main" ]; then
+        echo "⚠️  You are already on main branch"
+        echo ""
+        read -p "Enter branch to merge into main: " source_branch
+    else
+        echo "Current branch: $current_branch"
+        source_branch=$current_branch
+        git checkout main
+        git pull origin main
+    fi
+    
+    echo ""
+    echo "⚠️  Merging '$source_branch' into main"
+    read -p "Continue? (y/n): " confirm
+    
+    if [ "$confirm" = "y" ] || [ "$confirm" = "Y" ]; then
+        git merge "$source_branch"
+        
+        if [ $? -eq 0 ]; then
+            echo "✅ Merge successful!"
+            read -p "Push to GitHub? (y/n): " push_confirm
+            
+            if [ "$push_confirm" = "y" ] || [ "$push_confirm" = "Y" ]; then
+                git push origin main
+                echo "✅ Pushed to GitHub!"
+            fi
+        else
+            echo "❌ Merge conflict! Use Option 16 for help."
+        fi
+    else
+        echo "❌ Merge cancelled"
+    fi
+    
+    read -p "Press Enter to continue..."
+}
+
+# NEW Function 16: Conflict Helper
+conflict_helper() {
+    echo ""
+    echo "🔧 Merge Conflict Helper"
+    echo "=================================="
+    
+    echo "📋 Conflicted files:"
+    git diff --name-only --diff-filter=U
+    
+    echo ""
+    echo "🛠️  Resolution Steps:"
+    echo "1. Open conflicted files in VS Code"
+    echo "2. Look for <<<<<<, ======, >>>>>> markers"
+    echo "3. Choose which code to keep"
+    echo "4. Remove conflict markers"
+    echo "5. Save files"
+    echo "6. Come back and choose option below"
+    echo ""
+    
+    read -p "Conflicts resolved? (y/n): " resolved
+    
+    if [ "$resolved" = "y" ] || [ "$resolved" = "Y" ]; then
+        git add .
+        git commit -m "Resolved merge conflicts - Tannu Kumari"
+        echo "✅ Conflicts resolved and committed!"
+    else
+        echo "💡 Resolve conflicts first, then try again"
+    fi
+    
+    read -p "Press Enter to continue..."
+}
+
+# NEW Function 17: Stash (Backup Current Work)
+stash_work() {
+    echo ""
+    echo "📦 Backup Current Work (Stash)"
+    echo "=================================="
+    
+    read -p "Enter backup name (optional): " stash_msg
+    
+    if [ -z "$stash_msg" ]; then
+        git stash
+    else
+        git stash save "$stash_msg"
+    fi
+    
+    echo "✅ Work backed up!"
+    echo "💡 Use Option 18 to restore"
+    
+    read -p "Press Enter to continue..."
+}
+
+# NEW Function 18: Stash Pop (Restore Backup)
+restore_stash() {
+    echo ""
+    echo "📤 Restore Backup (Stash)"
+    echo "=================================="
+    
+    echo "Available backups:"
+    git stash list
+    echo ""
+    
+    read -p "Restore latest backup? (y/n): " confirm
+    
+    if [ "$confirm" = "y" ] || [ "$confirm" = "Y" ]; then
+        git stash pop
+        echo "✅ Backup restored!"
+    else
+        read -p "Enter stash number (e.g., 0, 1, 2): " stash_num
+        git stash pop "stash@{$stash_num}"
+    fi
+    
+    read -p "Press Enter to continue..."
+}
+
+# NEW Function 19: Clean Untracked Files
+clean_files() {
+    echo ""
+    echo "🧹 Clean Untracked Files"
+    echo "=================================="
+    
+    echo "Untracked files:"
+    git clean -n
+    echo ""
+    
+    echo "⚠️  Warning: This will DELETE untracked files permanently!"
+    read -p "Continue? (y/n): " confirm
+    
+    if [ "$confirm" = "y" ] || [ "$confirm" = "Y" ]; then
+        git clean -f
+        echo "✅ Untracked files removed!"
+    else
+        echo "❌ Operation cancelled"
+    fi
+    
+    read -p "Press Enter to continue..."
+}
+
+# NEW Function 20: Show Commit Details
+show_commit() {
+    echo ""
+    echo "📝 Show Commit Details"
+    echo "=================================="
+    
+    echo "Recent commits:"
+    git log --oneline -5
+    echo ""
+    
+    read -p "Enter commit hash (first 7 characters): " commit_hash
+    
+    if [ -z "$commit_hash" ]; then
+        echo "Showing latest commit:"
+        git show HEAD
+    else
+        git show "$commit_hash"
+    fi
+    
+    read -p "Press Enter to continue..."
+}
+
+# NEW Function 21: Quick Backup
+quick_backup() {
+    echo ""
+    echo "💾 Create Quick Backup"
+    echo "=================================="
+    
+    backup_branch="backup-tannu-$(date +%Y%m%d-%H%M%S)"
+    
+    git branch "$backup_branch"
+    
+    echo "✅ Backup created: $backup_branch"
+    echo "💡 You can restore it anytime using Option 11"
+    
+    read -p "Press Enter to continue..."
+}
+
+# NEW Function 22: Search in History
+search_history() {
+    echo ""
+    echo "🔍 Search in Commit History"
+    echo "=================================="
+    
+    read -p "Enter search term: " search_term
+    
+    if [ -z "$search_term" ]; then
+        echo "❌ Search term cannot be empty!"
+        read -p "Press Enter to continue..."
+        return
+    fi
+    
+    echo ""
+    echo "Results:"
+    git log --all --grep="$search_term" --oneline
+    
+    read -p "Press Enter to continue..."
+}
+
+# NEW Function 23: Project Report
+project_report() {
+    echo ""
+    echo "📊 Project Report"
+    echo "=================================="
+    
+    echo "👤 Your Contributions:"
+    git log --author="Tannu Kumari" --oneline | wc -l | xargs echo "Total commits:"
+    
+    echo ""
+    echo "📅 Recent Activity:"
+    git log --author="Tannu Kumari" --oneline -5
+    
+    echo ""
+    echo "📈 Code Statistics:"
+    git log --author="Tannu Kumari" --pretty=tformat: --numstat | awk '{ add += $1; subs += $2; loc += $1 - $2 } END { printf "Lines added: %s\nLines removed: %s\nTotal changes: %s\n", add, subs, loc }'
+    
+    echo ""
+    echo "🌿 Your Branches:"
+    git branch | grep "tannu"
+    
+    read -p "Press Enter to continue..."
+}
+
+# Main loop
+while true; do
+    clear
+    echo "=================================="
+    echo "  Git Workflow - Tannu Kumari"
+    echo "  Hackathon Team Project"
+    echo "=================================="
+    echo ""
+    
+    show_menu
+    
+    case $choice in
+        1) clone_repo ;;
+        2) create_branch ;;
+        3) check_status ;;
+        4) add_commit ;;
+        5) push_changes ;;
+        6) complete_workflow ;;
+        7) update_main ;;
+        8) view_history ;;
+        9) undo_commit ;;
+        10) delete_branch ;;
+        11) switch_branch ;;
+        12) compare_changes ;;
+        13) fetch_updates ;;
+        14) view_branches ;;
+        15) merge_branch ;;
+        16) conflict_helper ;;
+        17) stash_work ;;
+        18) restore_stash ;;
+        19) clean_files ;;
+        20) show_commit ;;
+        21) quick_backup ;;
+        22) search_history ;;
+        23) project_report ;;
+        24) 
+            echo ""
+            echo "👋 Goodbye! Happy Coding!"
+            exit 0
+            ;;
+        *)
+            echo "❌ Invalid choice! Please try again."
+            read -p "Press Enter to continue..."
+            ;;
+    esac
+done
